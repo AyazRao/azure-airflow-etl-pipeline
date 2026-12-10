@@ -78,6 +78,12 @@ airflow/
 - pyenv & virtualenv
 - pandas, sqlalchemy, pyodbc
 
+## CI and infrastructure
+
+GitHub Actions (`.github/workflows/ci.yml`) runs Ruff and pytest on every push. The tests check required columns, row counts, and the `Total` calculation (`Sales * Quantity`).
+
+`infra/` contains a Terraform configuration for the storage account, the private `retail` container, and a small Linux VM (`Standard_B1s`). Supply your own Azure login, storage account name, and SSH public key. Do not commit Terraform state or private keys.
+
 ## Setup Instructions
 
 ### 🔹 Azure VM Setup (Linux B1s)
@@ -85,7 +91,9 @@ airflow/
 1. Create a resource group and VM with at least:
    - Ubuntu 22.04
    - 1 vCPU, 1GB RAM
-   - Public IP and open port **22 (SSH)** and **8080 (Airflow)**
+   - A public IP
+   - Port **22 (SSH)** open only to your own IP
+   - Do not open port **8080** to the internet. Reach the Airflow UI through an SSH tunnel.
 
 2. SSH into the VM:
    ```bash
@@ -119,7 +127,7 @@ pip install "apache-airflow[celery,postgres,azure]" --constraint "https://raw.gi
 airflow db init
 
 # (Optional) Create Admin User
-airflow users create   --username admin --firstname Ayaz --lastname Rao   --role Admin --email ayaz@example.com --password admin
+airflow users create --username admin --firstname Ayaz --lastname Rao --role Admin --email ayazrao07@gmail.com --password <choose-a-strong-password>
 
 # Run tuning script (already included)
 bash ~/tune_airflow_config.sh
@@ -168,13 +176,15 @@ airflow webserver --port 8080
 airflow scheduler
 ```
 
-Then visit:
+From your own machine, tunnel the UI instead of publishing it:
 
-```
-http://<your-vm-ip>:8080
+```bash
+ssh -L 8080:localhost:8080 azureuser@<your-vm-ip>
 ```
 
-Login with `admin / admin`
+Then visit `http://localhost:8080`.
+
+Log in with the username and password you created. Do not leave a default password such as `admin` in place.
 
 ## Output and Logs
 
@@ -207,5 +217,5 @@ MIT License. Use and modify freely. Credit appreciated.
 ## Contact
 
 Built by **Ayaz Rao**  
-📧 ayazrao@hotmail.com
+📧 ayazrao07@gmail.com
 🌐 [LinkedIn or GitHub profile link](https://www.linkedin.com/in/ayazrao/)
