@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lint and test tools
+        run: pip install pandas pytest ruff
+      - name: Lint
+        run: ruff check scripts tests
+      - name: Test
+        run: pytest tests

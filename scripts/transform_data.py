@@ -1,13 +1,18 @@
 import pandas as pd
 from azure.storage.blob import BlobServiceClient
+from validate import add_total, require_columns, require_rows
+
 
 def transform():
     # Load raw file
     df = pd.read_csv('/home/azureuser/airflow/data/raw/Superstore.csv', encoding='ISO-8859-1')
+    raw_rows = len(df)
 
     # Clean + transform
     df['Order Date'] = pd.to_datetime(df['Order Date'])
-    df['Total'] = df['Sales'] * df['Quantity']
+    df = add_total(df)
+    require_columns(df)
+    require_rows(df, raw_rows)
 
     # Save to processed folder
     df.to_csv('/home/azureuser/airflow/data/processed/clean_superstore.csv', index=False)
